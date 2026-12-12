@@ -78,11 +78,9 @@ class Manage
                 $results[] = (new Details('precheck-' . $precheck['version']))
                     ->open(true)
                     ->summary(
-                        // @phpstan-ignore ternary.alwaysFalse ($warning is passed by reference to check() method and may be modified)
                         (new Summary(sprintf($warning
                             ? __('Some checks requested by Dotclear <strong>%1$s</strong> must be performed before upgrading to this version:')
                             : __('Some of the recommended checks for Dotclear <strong>%1$s</strong> will need to be performed with this version:'), $precheck['version'])))
-                            // @phpstan-ignore ternary.alwaysFalse ($warning is passed by reference to check() method and may be modified)
                             ->class($warning ? 'precheck_warning' : '')
                     )
                     ->items([
