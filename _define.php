@@ -19,9 +19,9 @@ if (isset($this) && is_object($this) && method_exists($this, 'registerModule') &
         'PreCheck',
         'Pre check current Dotclear installation before upgrading it',
         'Franck Paul',
-        '1.17.1',
+        '1.18',
         [
-            'date'        => '2026-11-22T16:37:58+0100',
+            'date'        => '2026-12-12T15:22:55+0100',
             'requires'    => [['core', '2.38']],
             'permissions' => 'My',
             'type'        => 'plugin',
