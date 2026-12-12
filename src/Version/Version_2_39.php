@@ -11,6 +11,7 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\PreCheck\Version;
@@ -20,26 +21,26 @@ use Dotclear\Helper\Html\Form\Set;
 use Dotclear\Helper\Html\Form\Single;
 use Dotclear\Plugin\PreCheck\Helper;
 
-class Version_2_39
+class Version_2_39 extends Version
 {
     public static function check(bool &$warning): ?Component
     {
         $checks = [
             self::checkUrlType($warning),
-            self::checkOldForm($warning),
-            self::checkDeprecatedBehaviors($warning),
+            self::checkOldForm(),
+            self::checkDeprecatedBehaviors(),
         ];
 
         $checks = array_filter($checks, fn (?Component $v): bool => !is_null($v));
 
         return $checks !== []
             ? (new Set())
-                ->separator((new Single('hr'))->render())
-                ->items($checks)
+            ->separator((new Single('hr'))->render())
+            ->items($checks)
             : null;
     }
 
-    public static function checkUrlType(bool &$warning): ?Component
+    private static function checkUrlType(bool &$warning): ?Component
     {
         // Check if there any reference to App::url()->type which should be replaced by App::url()->getType()
 
@@ -76,7 +77,7 @@ class Version_2_39
         return $report;
     }
 
-    public static function checkOldForm(bool &$warning): ?Component
+    private static function checkOldForm(): ?Component
     {
         // Check if there any reference to form::... which should be replaced by Helper/Html/Form/Component
 
@@ -107,7 +108,7 @@ class Version_2_39
         );
     }
 
-    public static function checkDeprecatedBehaviors(bool &$warning): ?Component
+    private static function checkDeprecatedBehaviors(): ?Component
     {
         // Check if there any usage of coreContentFilter behavior
 

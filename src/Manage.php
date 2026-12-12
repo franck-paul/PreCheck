@@ -11,6 +11,7 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\PreCheck;
@@ -25,6 +26,7 @@ use Dotclear\Helper\Html\Form\Single;
 use Dotclear\Helper\Html\Form\Summary;
 use Dotclear\Helper\Html\Html;
 use Dotclear\Helper\Process\TraitProcess;
+use Dotclear\Plugin\PreCheck\Version\Version;
 
 class Manage
 {
@@ -78,8 +80,8 @@ class Manage
                     ->summary(
                         // @phpstan-ignore ternary.alwaysFalse ($warning is passed by reference to check() method and may be modified)
                         (new Summary(sprintf($warning
-                        ? __('Some checks requested by Dotclear <strong>%1$s</strong> must be performed before upgrading to this version:')
-                        : __('Some of the recommended checks for Dotclear <strong>%1$s</strong> will need to be performed with this version:'), $precheck['version'])))
+                            ? __('Some checks requested by Dotclear <strong>%1$s</strong> must be performed before upgrading to this version:')
+                            : __('Some of the recommended checks for Dotclear <strong>%1$s</strong> will need to be performed with this version:'), $precheck['version'])))
                             // @phpstan-ignore ternary.alwaysFalse ($warning is passed by reference to check() method and may be modified)
                             ->class($warning ? 'precheck_warning' : '')
                     )
@@ -122,7 +124,7 @@ class Manage
         if (self::$status) {
             echo (new Note())
                 ->text(__('Everything looks fine; you should be able to perform the update without any problems.'))
-            ->render();
+                ->render();
         } else {
             // Display result of pre checks if any
             echo self::$div->render();
@@ -134,7 +136,7 @@ class Manage
     /**
      * Get list of PreCheck to do in the Version subfolder
      *
-     * @return  list<array{version: string, file: non-falsy-string, class: non-falsy-string}>
+     * @return  list<array{version: string, file: non-falsy-string, class: class-string<Version>}>
      */
     private static function getPreCheckVersions(): array
     {
@@ -168,10 +170,17 @@ class Manage
             }
 
             // set growup version info
+            $file = $dir . $file;
+            require_once $file;
+            $class = $namespace . substr(basename($file), 0, -4); // Remove .php extension
+            if (!is_a($class, Version::class, true)) {
+                continue;
+            }
+
             $prechecks[] = [
                 'version' => $version,
-                'file'    => $dir . $file,
-                'class'   => $namespace . substr($file, 0, -4), // Remove .php extension
+                'file'    => $file,
+                'class'   => $class,
             ];
         }
 

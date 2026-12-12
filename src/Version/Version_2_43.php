@@ -11,6 +11,7 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\PreCheck\Version;
@@ -20,7 +21,7 @@ use Dotclear\Helper\Html\Form\Set;
 use Dotclear\Helper\Html\Form\Single;
 use Dotclear\Plugin\PreCheck\Helper;
 
-class Version_2_43
+class Version_2_43 extends Version
 {
     public static function check(bool &$warning): ?Component
     {
@@ -32,12 +33,12 @@ class Version_2_43
 
         return $checks !== []
             ? (new Set())
-                ->separator((new Single('hr'))->render())
-                ->items($checks)
+            ->separator((new Single('hr'))->render())
+            ->items($checks)
             : null;
     }
 
-    public static function checkOldGlobalVars(bool &$warning): ?Component
+    private static function checkOldGlobalVars(bool &$warning): ?Component
     {
         // Check usage of backend legacy.js methods
 

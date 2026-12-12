@@ -11,6 +11,7 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\PreCheck\Version;
@@ -20,7 +21,7 @@ use Dotclear\Helper\Html\Form\Set;
 use Dotclear\Helper\Html\Form\Single;
 use Dotclear\Plugin\PreCheck\Helper;
 
-class Version_2_40
+class Version_2_40 extends Version
 {
     public static function check(bool &$warning): ?Component
     {
@@ -28,19 +29,19 @@ class Version_2_40
             self::checkBackend($warning),
             self::checkWidgetHomeOnly($warning),
             self::checkWidgetSetting($warning),
-            self::checkDeprecatedBehaviors($warning),
+            self::checkDeprecatedBehaviors(),
         ];
 
         $checks = array_filter($checks, fn (?Component $v): bool => !is_null($v));
 
         return $checks !== []
             ? (new Set())
-                ->separator((new Single('hr'))->render())
-                ->items($checks)
+            ->separator((new Single('hr'))->render())
+            ->items($checks)
             : null;
     }
 
-    public static function checkBackend(bool &$warning): ?Component
+    private static function checkBackend(bool &$warning): ?Component
     {
         // Check if there any reference to App::backend()->popup === 1 which should be replaced by App::backend()->getPopup()
         // and to App::backend()->plugin_id === 'admin.blog.theme' which should be replaced by MediaItem::isPopup()
@@ -83,7 +84,7 @@ class Version_2_40
         return $report;
     }
 
-    public static function checkWidgetHomeOnly(bool &$warning): ?Component
+    private static function checkWidgetHomeOnly(bool &$warning): ?Component
     {
         // Check if there any usage of WidgetsElement::checkHomeOnly() with 2nd and/or 3rd argument which are no longer taken into account
 
@@ -114,7 +115,7 @@ class Version_2_40
         return $report;
     }
 
-    public static function checkWidgetSetting(bool &$warning): ?Component
+    private static function checkWidgetSetting(bool &$warning): ?Component
     {
         // Check if there any usage of WidgetsElement::setting() with 6th argument which are no longer taken into account
 
@@ -144,7 +145,7 @@ class Version_2_40
         return $report;
     }
 
-    public static function checkDeprecatedBehaviors(bool &$warning): ?Component
+    private static function checkDeprecatedBehaviors(): ?Component
     {
         // Check if there any usage of coreContentFilter behavior
 
